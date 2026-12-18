@@ -20,12 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -68,7 +68,7 @@ jobs:
             -x 'build/*' -x 'dist/*'
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: SafScreenFix-apk
           path: dist/*
@@ -91,14 +91,14 @@ jobs:
               echo
             fi
             echo
-            echo "APK 使用仓库内置 debug keystore 签名（与已安装版本同证书，可直接覆盖安装）。"
-            echo "SHA-256 见 `.apk.sha256` 文件。"
+            echo 'APK 使用仓库内置 debug keystore 签名（与已安装版本同证书，可直接覆盖安装）。'
+            echo 'SHA-256 见 .apk.sha256 文件。'
           } > release-notes.md
           cat release-notes.md
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/SafScreenFix-*.apk
