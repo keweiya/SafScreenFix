@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Squircle background -->
+    <path android:pathData="M24,6 L84,6 C94,6 102,14 102,24 L102,84 C102,94 94,102 84,102 L24,102 C14,102 6,94 6,84 L6,24 C6,14 14,6 24,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="14"
+                android:startY="10"
+                android:endX="94"
+                android:endY="98"
+                android:type="linear">
+                <item android:color="#FF2F6BFF" android:offset="0.0" />
+                <item android:color="#FF4C86FF" android:offset="0.52" />
+                <item android:color="#FF1E50E8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Soft top highlight glow -->
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M24,6 L84,6 C94,6 102,14 102,24 L102,42 C78,56 30,52 6,38 L6,24 C6,14 14,6 24,6 Z" />
+    <!-- Minimalist folder back tab -->
+    <path
+        android:fillColor="#D9FFFFFF"
+        android:pathData="M25,36 C25,31.5 28.5,28 33,28 L45.5,28 C48.2,28 50.6,29.4 52,31.6 L54.5,35.4 L75,35.4 C79.5,35.4 83,38.9 83,43.4 L83,72 C83,76.5 79.5,80 75,80 L33,80 C28.5,80 25,76.5 25,72 Z" />
+    <!-- Folder front body -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M25,43 C25,39.7 27.7,37 31,37 L77,37 C80.3,37 83,39.7 83,43 L83,72 C83,76.4 79.4,80 75,80 L33,80 C28.6,80 25,76.4 25,72 Z" />
+    <!-- Screen capture badge pill in bottom-right of folder -->
+    <path
+        android:fillColor="#FF255BFF"
+        android:pathData="M56,51 L73,51 C76.3,51 79,53.7 79,57 L79,68 C79,71.3 76.3,74 73,74 L56,74 C52.7,74 50,71.3 50,68 L50,57 C50,53.7 52.7,51 56,51 Z" />
+    <!-- Recording pulse dot -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M64.5,57.5 A5,5 0 1,1 64.49,57.5 Z" />
+    <!-- Subtle check accent inside left of folder -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF255BFF"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M33.5,60.5 L38.5,65.5 L47,55.5" />
+</vector>

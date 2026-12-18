@@ -1,0 +1,7 @@
+build/
+dist/
+out/
+*.apk
+*.idsig
+*.sha256
+.DS_Store

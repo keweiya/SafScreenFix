@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SAF 与录屏修复</string>
+    <string name="module_description">修复 Android 17 / HyperOS 4 文件夹选择器限制，并自动同意系统屏幕录制确认弹窗（支持分功能开关与按应用排除）</string>
+</resources>

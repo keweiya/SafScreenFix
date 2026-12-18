@@ -1,0 +1,109 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android platform (API 37) and build-tools
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          for pkg in "platforms;android-37.2" "platforms;android-37" "platforms;android-36"; do
+            if "$SDKMANAGER" "$pkg" > /dev/null 2>&1; then echo "Installed $pkg"; break; fi
+            if "$SDKMANAGER" --channel=3 "$pkg" > /dev/null 2>&1; then echo "Installed $pkg (channel=3)"; break; fi
+          done
+          if ! ls "$SDK"/build-tools/*/aapt2 >/dev/null 2>&1; then
+            "$SDKMANAGER" "build-tools;36.0.0" > /dev/null 2>&1 || true
+          fi
+          echo "--- platforms ---"; ls "$SDK/platforms" || true
+          echo "--- build-tools ---"; ls "$SDK/build-tools" || true
+
+      - name: Build APK
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="$(git rev-parse --short HEAD)"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p dist
+          python3 tools/build.py --out "dist/SafScreenFix-${VERSION}.apk" --clean
+          (cd dist && sha256sum "SafScreenFix-${VERSION}.apk" > "SafScreenFix-${VERSION}.apk.sha256")
+
+      - name: Package source archive
+        run: |
+          set -euo pipefail
+          zip -qr "dist/SafScreenFix-${VERSION}-source.zip" \
+            src libs keystore tools README.md .github/workflows/release.yml \
+            -x 'build/*' -x 'dist/*'
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SafScreenFix-apk
+          path: dist/*
+
+      - name: Prepare release notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          PREV_TAG="$(git describe --tags --abbrev=0 --match 'v*' "${TAG}^" 2>/dev/null || true)"
+          {
+            if [ -n "$PREV_TAG" ]; then
+              echo "## Changes since ${PREV_TAG}"
+              git log "${PREV_TAG}..${TAG}" --no-merges --pretty=format:'- %s'
+              echo
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}"
+            else
+              echo "## Initial release"
+              git log -n 15 --no-merges --pretty=format:'- %s'
+              echo
+            fi
+            echo
+            echo "APK 使用仓库内置 debug keystore 签名（与已安装版本同证书，可直接覆盖安装）。"
+            echo "SHA-256 见 `.apk.sha256` 文件。"
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SafScreenFix-*.apk
+            dist/SafScreenFix-*.apk.sha256
+            dist/SafScreenFix-*-source.zip
+          body_path: release-notes.md
+          draft: false
+          prerelease: false
